@@ -5,7 +5,7 @@ modified on 2002/1/26 by Takuji Nishimura and Makoto Matsumoto.
 Contents of this tar ball:
 readme-mt.txt	 this file
 mt19937ar.c	 the C source (ar: initialize by ARray)
-mt19937ar.out	 Test outputs of six types generators. 1000 for each
+mt19937ar.out	 Test outputs of six types generators. 10 for each
 
 1. Initialization
   The initialization scheme for the previous versions of MT

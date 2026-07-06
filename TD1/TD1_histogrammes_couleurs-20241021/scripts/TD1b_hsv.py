@@ -10,7 +10,7 @@ import numpy as np
 
 ################################################################
 # calcule l'histogramme d'une image avec un nombre de bins donné
-def calculhisto(I, nbins, M=256):
+def calculhisto(I, nbins, M = 256):
     h = np.zeros(nbins)
     #TODO Compléter (voir exo1)
     h = np.zeros(nbins)
@@ -19,6 +19,7 @@ def calculhisto(I, nbins, M=256):
         for j in range(I.shape[1]):
             m = (int) ((I[i,j]*nbins)/M)
             h[m-1] += 1
+
     # print(h)
 
     return h
