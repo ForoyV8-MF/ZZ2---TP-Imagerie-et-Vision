@@ -71,7 +71,7 @@ def main():
 
     # Nombre de niveaux de gris
     M = 256
-    # Nombre de bins de l'histogrammes (par défaut : un bin par niveau de gris)
+    # Nombre de bins de l'histogramme (par défaut : un bin par niveau de gris)
     nbins = 256
 
     # Calcul des histogrammes
@@ -95,7 +95,7 @@ def main():
 
     # Affichage de l'image en niveaux de gris
     plt.subplot(321)
-    plt.imshow(imggray, cmap = "gray", vmin = 0, vmax = M-1) 
+    plt.imshow(img, cmap = "gray", vmin = 0, vmax = M-1) 
     plt.title('Image en niveaux de gris')
 
     # Affichage de l'histogramme personnel
