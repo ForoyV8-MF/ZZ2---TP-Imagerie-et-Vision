@@ -46,7 +46,7 @@ def etirehisto(I, nbins):
                 if(I[i, j] > max_I):
                     max_I = I[i, j]
 
-    print(min_I, max_I)
+    print("Mnimum et Maximum : ", min_I, max_I)
 
     a = (max_out - min_out) / (max_I - min_I) # Facteur d'échelle
     b = min_out - a * min_I # Décalage OFFSET

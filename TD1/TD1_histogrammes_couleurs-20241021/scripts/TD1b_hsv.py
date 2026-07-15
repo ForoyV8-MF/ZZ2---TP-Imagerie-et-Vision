@@ -49,7 +49,7 @@ def main():
 	#3 Calculer la teinte correspondant au maximum de l'histogramme
 	maxteinte = np.argmax(h) #TODO Compléter
 	# Normalement autour de 60 pour le vert en HSV, 120°
-	print(maxteinte)
+	print("Teinte Maximale : ", maxteinte)
     # Là c'est plutôt 88
 
 	#4 Construit le masque, cela sélectionne les pixels où imgh est dans l'intervalle [maxteinte - ep, maxteinte + ep]
@@ -59,6 +59,7 @@ def main():
 	#5 Changer la teinte du vert vers le bleu
 	#TODO Compléter
 	nh = 120 # nouvelle teinte, bleue, 240°
+    
     # (1 - mask) : Inversion des booléens pour mettre des 0 à la place du vert
 	# * : Produit Matriciel, application des changements
     # nh * mask : on met 120 à tout les TRUE

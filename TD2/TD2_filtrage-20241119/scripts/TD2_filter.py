@@ -112,7 +112,7 @@ def main():
     plt.title('Filtrage Gaussien')
 
     #------------------------
-    # Éstimation du Gradient
+    # Filtres de Sobel
     #------------------------
 
     Wx = np.array([[-1,0,1],[-2,0,2],[-1,0,1]])
@@ -129,15 +129,16 @@ def main():
     plt.imshow(Gy,'gray',vmin=0, vmax=255)
     plt.title('Gy Sobel')
 
+    #------------------------
+    # Calculs Résultants
+    #------------------------
+
     G_norme = np.sqrt(Gx**2 + Gy**2).astype(np.float32)
     G_norme = cv2.normalize(G_norme, None, 0, 255, cv2.NORM_MINMAX)
     G_norme = np.uint8(G_norme)
 
     Orientation = np.arctan2(Gy,Gx)
     Orientation = np.degrees(Orientation)
-
-    print("Norme : \n" , G_norme)
-    print("Orientation : \n" , Orientation)
 
     plt.subplot(439)
     plt.imshow(G_norme, 'gray',vmin=0, vmax=255)
@@ -147,22 +148,25 @@ def main():
     plt.imshow(Orientation, 'gray',vmin=0, vmax=255)
     plt.title('Orientations')
 
+    #------------------------
+    # Filtres Médians et Bilatéraux
+    #------------------------
+
+    d = 3 # Taille du Voisinage. PLus il est grand plus le filtre Médian réagit mal.
+    sC = 10 # Écart-type Colorimétrique
+    sS = 5000 # Écart-type Spatial
+
+    WMed = cv2.medianBlur(img_noisy_gaussian, d)
+    WBil = cv2.bilateralFilter(img_noisy_gaussian, d, sC, sS)
+
+    plt.subplot(4, 3, 11)
+    plt.imshow(WMed, 'gray',vmin=0, vmax=255)
+    plt.title('Filtre Médian')
+
+    plt.subplot(4, 3, 12)
+    plt.imshow(WBil, 'gray',vmin=0, vmax=255)
+    plt.title('Filtre Bilatéral')
     plt.show()
 
 if __name__ == "__main__":
     main()
-
-#------------------------
-# Affichage du résultat : 
-#------------------------
-
-# WMed = cv2.medianBlur(img_noisy_gaussian,3)
-# WBil = cv2.bilateralFilter(img_noisy_gaussian,125,20,20)
-
-# plt.subplot(234)
-# plt.imshow(WMed, 'gray',vmin=0, vmax=255)
-# plt.title('Filtre Médian')
-
-# plt.subplot(235)
-# plt.imshow(WBil, 'gray',vmin=0, vmax=255)
-# plt.title('Filtre Bilatéral')

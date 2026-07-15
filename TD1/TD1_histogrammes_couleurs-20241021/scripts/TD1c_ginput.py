@@ -30,22 +30,22 @@ def select_get_Pixel_Informations(img):
     plt.subplot(111)
     plt.imshow(img, cmap = "gray", vmin = 0, vmax = M-1)
     pix_p = plt.ginput() # Position du pixel demandé, p pour position
-    print(pix_p[0]) # (y, x) ...
+    print("Pixel Interrogé : ", pix_p[0]) # (y, x) ...
 
     # Récupération de la position du pixel sur l'image (pix_p est une matrice 1*1 de 1 doublet)
     x, y = pix_p[0]
     y_int, x_int = int(round(x)), int(round(y)) # Attention ! ginput() renvoie (y, x) ...
-    print(x_int, y_int)
+    print("Arrondissement de la position : ", x_int, y_int)
 
     # Récupération du triplet RGB du pixel
     pix_RGB = img[x_int, y_int]
-    print(pix_RGB) # Là c'est une couleur RGB
+    print("RGB : ", pix_RGB) # Là c'est une couleur RGB
 
     # Récupération de la teinte de référence du pixel cliqué via une image de taille 1*1 temporaire
     img_temp = np.uint8([[[pix_RGB[0], pix_RGB[1], pix_RGB[2]]]]) # (Via une image de taille 1*1 temporaire)
     img_temp = cv2.cvtColor(img_temp, cv2.COLOR_RGB2HSV)
     pix_H = img_temp[:, :, 0][0][0]
-    print(pix_H) # Plus facile à utiliser
+    print("HSV : ", pix_H, "\n") # Plus facile à utiliser
 
     return pix_H
 
