@@ -13,9 +13,9 @@ import numpy as np
 import sys
 
 #------------------------------------------
-# Non Maxima Supression
+# Non Maxima Suppression
 #------------------------------------------
-def nms(S):
+def Non_Maxima_Suppression(S):
 
     W1 = np.array([\
         (1, 0, 0),\
@@ -23,7 +23,7 @@ def nms(S):
         (0, 0, 0)]\
         ,dtype = float)
 
-    C1 = cv2.filter2D(S, cv2.CV_32F, W1)<0
+    C1 = cv2.filter2D(S, cv2.CV_32F, W1) < 0
 
     W2 = np.array([\
         (0, 1, 0),\
@@ -31,7 +31,7 @@ def nms(S):
         (0, 0, 0)]\
         ,dtype = float)
 
-    C2 = cv2.filter2D(S, cv2.CV_32F, W2)<0
+    C2 = cv2.filter2D(S, cv2.CV_32F, W2) < 0
 
     W3 = np.array([\
         (0, 0, 1),\
@@ -39,7 +39,7 @@ def nms(S):
         (0, 0, 0)]\
         ,dtype = float)
 
-    C3 = cv2.filter2D(S, cv2.CV_32F, W3)<0
+    C3 = cv2.filter2D(S, cv2.CV_32F, W3) < 0
 
     W4 = np.array([\
         (0, 0, 0),\
@@ -47,7 +47,7 @@ def nms(S):
         (0, 0, 0)]\
         ,dtype = float)
 
-    C4 = cv2.filter2D(S, cv2.CV_32F, W4)<0
+    C4 = cv2.filter2D(S, cv2.CV_32F, W4) < 0
 
     W5 = np.array([\
         (0, 0, 0),\
@@ -55,7 +55,7 @@ def nms(S):
         (0, 0, 0)]\
         ,dtype = float)
 
-    C5 = cv2.filter2D(S, cv2.CV_32F, W5)<0
+    C5 = cv2.filter2D(S, cv2.CV_32F, W5) < 0
 
     W6 = np.array([\
         (0, 0, 0),\
@@ -63,7 +63,7 @@ def nms(S):
         (1, 0, 0)]\
         ,dtype = float)
 
-    C6 = cv2.filter2D(S, cv2.CV_32F, W6)<0
+    C6 = cv2.filter2D(S, cv2.CV_32F, W6) < 0
 
     W7 = np.array([\
         (0, 0, 0),\
@@ -71,7 +71,7 @@ def nms(S):
         (0, 1, 0)]\
         ,dtype = float)
 
-    C7 = cv2.filter2D(S, cv2.CV_32F, W7)<0
+    C7 = cv2.filter2D(S, cv2.CV_32F, W7) < 0
 
     W8 = np.array([\
         (0, 0, 0),\
@@ -79,7 +79,7 @@ def nms(S):
         (0, 0, 1)]\
         ,dtype = float)
 
-    C8 = cv2.filter2D(S, cv2.CV_32F, W8)<0
+    C8 = cv2.filter2D(S, cv2.CV_32F, W8) < 0
 
     Sf = C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8
 
@@ -131,6 +131,12 @@ def main():
     # Filtre 3*3 Simple
     W3_3 =  (1/9) * np.ones((3,3))
 
+    # Filtre Gaussien
+    kernel_size = 7
+    sigma = 2
+    WG1D = cv2.getGaussianKernel(kernel_size, sigma)
+    WG2D = WG1D @ np.transpose(WG1D)
+
     # Convolution par un filtre Moyenneur
     M11 = cv2.filter2D(Ixx, -1, W3_3)
     M22 = cv2.filter2D(Iyy, -1, W3_3)
@@ -159,12 +165,13 @@ def main():
     #--------------------------
 
     # Seuillage par rapport à une fraction du score max
-    thresh = 0.01 * np.max(S) # Tolérance
-    thresh_S = S > thresh
+    thresh = 0.001 * np.max(S) # Tolérance
+    thresh_S = S > np.max(S) + thresh
 
-    print("Score Maximum", np.max(S.flatten()))
+    print("Tolérance : ", thresh)
+    print("Score Maximum : ", np.max(S.flatten()))
 
-    non_maxima_supressed_S = nms(thresh_S) # Supression des Non-Maxima
+    non_maxima_supressed_S = Non_Maxima_Suppression(thresh_S.astype(np.float32)) # Supression des Non-Maxima
     ptsl, ptsc = np.nonzero(non_maxima_supressed_S) # Récupération des Coordonnées
 
     print("Coordonnées : ", ptsl, ptsc)
@@ -173,8 +180,15 @@ def main():
     # Version Open CV 
     #------------------------ 
 
+    # # Tableaux de points et de Keypoints
     # Pts = cv2.goodFeaturesToTrack(img, maxCorners = 300, qualityLevel = 0.01, minDistance = 4, useHarrisDetector=True, k = 0.04)
     # harris_pts = [cv2.KeyPoint(x[0,0],x[0,1],1) for x in Pts]
+
+    # harris_pts_image = np.zeros(np.shape(img))
+
+    # for corner in Pts:
+    #     x, y = corner[0] # Extraction des Coordonnées
+    #     harris_pts_image[int(x), int(y)] = 255 # Mise en vue
 
     #------------------------
     # Affichage du résultat : 
@@ -205,11 +219,11 @@ def main():
     plt.title('Après Seuillage du Score')
 
     plt.subplot(337)
-    plt.imshow(S3)
+    plt.imshow(non_maxima_supressed_S)
     plt.title('Après Supression des Non Maxima')
 
     # plt.subplot(338)
-    # plt.imshow(harris_pts)
+    # plt.imshow(harris_pts_image)
     # plt.title('Version Open CV')
 
     plt.show()
