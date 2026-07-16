@@ -2,9 +2,11 @@
 #------------------------------------------
 # TD3 descripteurs
 #------------------------------------------
+
 """
 @author: T. Chateau & C. Teulière
 """
+
 import cv2
 from matplotlib import pyplot as plt
 import numpy as np

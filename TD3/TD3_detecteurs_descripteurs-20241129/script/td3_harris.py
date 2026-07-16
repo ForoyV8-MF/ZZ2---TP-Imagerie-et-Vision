@@ -2,171 +2,216 @@
 #------------------------------------------
 # TD3 détection de points caractéristiques
 #------------------------------------------
+
 """
 @author: T. Chateau & C. Teulière
 """
+
 import cv2
 from matplotlib import pyplot as plt
 import numpy as np
 import sys
 
-
 #------------------------------------------
-# non maxima suppression
+# Non Maxima Supression
+#------------------------------------------
 def nms(S):
+
     W1 = np.array([\
         (1, 0, 0),\
         (0, -1, 0),\
         (0, 0, 0)]\
         ,dtype = float)
-    C1 = cv2.filter2D(S, cv2.CV_32F, W1)<0 
+
+    C1 = cv2.filter2D(S, cv2.CV_32F, W1)<0
+
     W2 = np.array([\
         (0, 1, 0),\
         (0, -1, 0),\
         (0, 0, 0)]\
         ,dtype = float)
-    C2 = cv2.filter2D(S, cv2.CV_32F, W2)<0 
+
+    C2 = cv2.filter2D(S, cv2.CV_32F, W2)<0
+
     W3 = np.array([\
         (0, 0, 1),\
         (0, -1, 0),\
         (0, 0, 0)]\
         ,dtype = float)
-    C3 = cv2.filter2D(S, cv2.CV_32F, W3)<0 
+
+    C3 = cv2.filter2D(S, cv2.CV_32F, W3)<0
+
     W4 = np.array([\
         (0, 0, 0),\
         (1, -1, 0),\
         (0, 0, 0)]\
         ,dtype = float)
-    C4 = cv2.filter2D(S, cv2.CV_32F, W4)<0 
+
+    C4 = cv2.filter2D(S, cv2.CV_32F, W4)<0
+
     W5 = np.array([\
         (0, 0, 0),\
         (0, -1, 1),\
         (0, 0, 0)]\
         ,dtype = float)
-    C5 = cv2.filter2D(S, cv2.CV_32F, W5)<0 
+
+    C5 = cv2.filter2D(S, cv2.CV_32F, W5)<0
+
     W6 = np.array([\
         (0, 0, 0),\
         (0, -1, 0),\
         (1, 0, 0)]\
         ,dtype = float)
-    C6 = cv2.filter2D(S, cv2.CV_32F, W6)<0 
+
+    C6 = cv2.filter2D(S, cv2.CV_32F, W6)<0
+
     W7 = np.array([\
         (0, 0, 0),\
         (0, -1, 0),\
         (0, 1, 0)]\
         ,dtype = float)
-    C7 = cv2.filter2D(S, cv2.CV_32F, W7)<0 
+
+    C7 = cv2.filter2D(S, cv2.CV_32F, W7)<0
+
     W8 = np.array([\
         (0, 0, 0),\
         (0, -1, 0),\
         (0, 0, 1)]\
         ,dtype = float)
-    C8 = cv2.filter2D(S, cv2.CV_32F, W8)<0 
+
+    C8 = cv2.filter2D(S, cv2.CV_32F, W8)<0
+
     Sf = C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8
+
     return Sf
 
-###############################################################
-# Fonction principale :
+#######################
+# Fonction Principale
+#######################
 def main():
+
     #------------------------
     # Chargement de l'image
     #------------------------
+
     if len(sys.argv) > 1:
-        filename = "../images/"+sys.argv[1]+".jpg" #Récupère le nom du fichier s'il est donné en argument, exemple: python3 TD2_filtrage.py "nomimage"
+        filename = "../images/"+sys.argv[1]+".jpg" # Récupère le nom du fichier s'il est donné en argument, exemple: python3 TD2_filtrage.py "nomimage"
     else:
-        filename = "../images/toy1.jpg" #Image par défaut
+        filename = "../images/toy1.jpg" # Image par défaut
 
     im = cv2.imread(filename)
-    #Conversion en niveaux de gris
-    img=cv2.cvtColor( im, cv2.COLOR_BGR2GRAY )
+    img = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) # Conversion en niveaux de gris
 
     #------------------------
-    # Calcul des gradients :
+    # Calcul des Gradients
     #------------------------
-    # TO BE COMPLETED
-    # Définition des noyaux
+
+    #TODO # Définition des noyaux
+
     Wgx = np.array([[-1,0,1],
                     [-2,0,2],
                     [-1,0,1]])
 
     Wgy = Wgx.transpose()
 
-    # Gradients selon x et y :
-    Ix = cv2.filter2D(img, cv2.CV_32F, Wgx)
-    Iy = cv2.filter2D(img, cv2.CV_32F, Wgy)
+    # Gradients selon Ix et Iy :
+    Ix = cv2.filter2D(img, -1, Wgx)
+    Iy = cv2.filter2D(img, -1, Wgy)
 
     #---------------------------------
     # Calcul de la matrice de Harris :
     #---------------------------------
-    #TO BE COMPLETED
-    Ixx = Ix * Ix
-    Iyy = Iy * Iy
+
+    #TODO # Carrés des Gradients
+
+    Ixx = Ix ** 2
+    Iyy = Iy ** 2
     Ixy = Ix * Iy
 
-    #Filtrage :
-    Wf = np.ones((5,5))/25
-    M11 = cv2.filter2D(Ixx, cv2.CV_32F, Wf)
-    M22 = cv2.filter2D(Iyy, cv2.CV_32F, Wf)
-    M12 = cv2.filter2D(Ixy, cv2.CV_32F, Wf)
+    # Filtre 3*3 Simple
+    W3_3 =  (1/9) * np.ones((3,3))
+
+    # Convolution par un filtre Moyenneur
+    M11 = cv2.filter2D(Ixx, -1, W3_3)
+    M22 = cv2.filter2D(Iyy, -1, W3_3)
+    M12 = cv2.filter2D(Ixy, -1, W3_3)
     M21 = M12
+
+    # Et nous obtenons les 4 coefficients de la matrice de Harris
 
     #----------------------------
     # Calcul du score de Harris :
     #----------------------------
-    # Calcul de la trace et du det
-    # TO BE COMPLETED
+
+    # TODO # Calcul de la Trace et du Déterminant.
+    # NE SONT PAS DES SCALAIRES. Ce sont des calculs pour chaque pixel.
     k = 0.04
     trace = M11 + M22
-    det = M11*M22 - M12*M21
+    det = M11 * M22 + M12 * M21
+
+    print("Paramètre : ", k)
     
-    # Calcul du score de Harris 
-    # TO BE COMPLETED
-    S = det - k*(trace**2)
+    #TODO # Seuillage en fonction Score
+    S = det - k * (trace**2)
 
     #--------------------------
-    # Seuillage et nms :
+    # Seuillage et Non Maxima Supression
     #--------------------------
+
     # Seuillage par rapport à une fraction du score max
-    r = 0.01
-    mask = S>r*np.max(S)
-    S2 = S*mask
+    thresh = 0.01 * np.max(S) # Tolérance
+    thresh_S = S > thresh
 
-    # ou seuillage selon un seuil fixe
-    # th = 0.01
-    # mask = S>np.th(S)
-    # S2 = S*mask
+    print("Score Maximum", np.max(S.flatten()))
 
-    print("score max",np.max(S.flatten()))
-    #non maxima suppression
-    S3 = nms(S2)
-    # récupération des coordonnées
-    ptsl, ptsc  = np.nonzero(S3)
+    non_maxima_supressed_S = nms(thresh_S) # Supression des Non-Maxima
+    ptsl, ptsc = np.nonzero(non_maxima_supressed_S) # Récupération des Coordonnées
+
+    print("Coordonnées : ", ptsl, ptsc)
 
     #------------------------
     # Version Open CV 
     #------------------------ 
-    Pts = cv2.goodFeaturesToTrack(img,maxCorners = 300, qualityLevel = 0.01, minDistance = 4,useHarrisDetector=True, k=0.04)
-    harris_pts = [cv2.KeyPoint(x[0,0],x[0,1],1) for x in Pts]
+
+    # Pts = cv2.goodFeaturesToTrack(img, maxCorners = 300, qualityLevel = 0.01, minDistance = 4, useHarrisDetector=True, k = 0.04)
+    # harris_pts = [cv2.KeyPoint(x[0,0],x[0,1],1) for x in Pts]
+
     #------------------------
     # Affichage du résultat : 
-    #------------------------ 
-    # image
-    plt.subplot(321)
+    #------------------------
+
+    plt.subplot(331)
+    plt.imshow(im, 'gray',vmin=0, vmax=255)
+    plt.title('Image Originale')
+
+    plt.subplot(332)
     plt.imshow(img, 'gray',vmin=0, vmax=255)
-    plt.title('original image')
-    plt.plot(ptsc,ptsl,'+r')
-    plt.subplot(322)
+    plt.title('Image Niveaux de Gris')
+
+    plt.subplot(333)
+    plt.imshow(Ix, 'gray',vmin=0, vmax=255)
+    plt.title('Sobel Ix')
+
+    plt.subplot(334)
+    plt.imshow(Iy, 'gray',vmin=0, vmax=255)
+    plt.title('Sobel Iy')
+
+    plt.subplot(335)
     plt.imshow(S)
-    plt.title('Harris score')
-    plt.subplot(323) 
-    plt.imshow(S2)
-    plt.title('seuillage')
-    plt.subplot(324)
+    plt.title('Scores de Harris')
+
+    plt.subplot(336) 
+    plt.imshow(thresh_S)
+    plt.title('Après Seuillage du Score')
+
+    plt.subplot(337)
     plt.imshow(S3)
-    plt.title('Après nms')
-    plt.subplot(325)
-    plt.imshow(harris_pts)
-    plt.title('Open CV')
+    plt.title('Après Supression des Non Maxima')
+
+    # plt.subplot(338)
+    # plt.imshow(harris_pts)
+    # plt.title('Version Open CV')
+
     plt.show()
  
 if __name__ == "__main__":
