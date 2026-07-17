@@ -129,7 +129,7 @@ def main():
     Ixy = Ix * Iy
 
     # Filtre 3*3 Simple
-    W3_3 =  (1/9) * np.ones((3,3))
+    W3_3 = (1/9) * np.ones((3,3))
 
     # Filtre Gaussien
     kernel_size = 7
@@ -138,9 +138,9 @@ def main():
     WG2D = WG1D @ np.transpose(WG1D)
 
     # Convolution par un filtre Moyenneur
-    M11 = cv2.filter2D(Ixx, -1, W3_3)
-    M22 = cv2.filter2D(Iyy, -1, W3_3)
-    M12 = cv2.filter2D(Ixy, -1, W3_3)
+    M11 = cv2.filter2D(Ixx, -1, WG2D)
+    M22 = cv2.filter2D(Iyy, -1, WG2D)
+    M12 = cv2.filter2D(Ixy, -1, WG2D)
     M21 = M12
 
     # Et nous obtenons les 4 coefficients de la matrice de Harris
@@ -165,7 +165,7 @@ def main():
     #--------------------------
 
     # Seuillage par rapport à une fraction du score max
-    thresh = 0.1 * np.max(R) # Tolérance
+    thresh = 0.01 * np.max(R) # Tolérance
     mask_S = (R > np.max(R) - thresh)
     S = R * mask_S
 
@@ -185,7 +185,7 @@ def main():
     corners_spotted_img = im.copy()
 
     for corner in range(np.shape(ptsl)[0]):
-        cv2.circle(corners_spotted_img, (int(ptsl[corner]), int(ptsc[corner])), radius = 3, color = (255, 0, 0))
+        cv2.circle(corners_spotted_img, (int(ptsl[corner]), int(ptsc[corner])), radius = 1, color = (255, 0, 0))
 
     #------------------------
     # Version Open CV 
