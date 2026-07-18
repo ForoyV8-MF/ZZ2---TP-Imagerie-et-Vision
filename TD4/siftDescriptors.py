@@ -1,10 +1,12 @@
 # -*-coding:UTF8 -*
 #------------------------------------------------------------------
-# siftDescriptors : functions to extract sift features from dataset
+# SiftDescriptors : functions to extract sift features from dataset
 #------------------------------------------------------------------
+
 """
 @author: C. Teulière
 """
+
 import cv2
 from matplotlib import pyplot as plt
 import numpy as np
@@ -12,56 +14,66 @@ import sys
 import joblib
 import glob
 
-
 ###############################################################
 # Fonction de calcul des descripteurs d'une image
 # img_name : nom complet de l'image (avec le chemin)
-# detector : OpenCV feature2D (voir doc opencv ou TD3) 
+# detector : OpenCV feature2D (voir doc opencv ou TD3)
 def calcDescripteurs(img_name, detector):
-    # chargement de l'image
-    img = cv2.imread(img_name,cv2.IMREAD_GRAYSCALE)
 
-    #TODO COMPLETER
-    keypoints, descriptors = detector.detectAndCompute(img,None)  # Calcul des points et des descripteurs 
+    # Chargement de l'image
+    img = cv2.imread(img_name, cv2.IMREAD_GRAYSCALE)
+
+    #TODO Compléter
+    keypoints, descriptors = detector.detectAndCompute(img, None)  # Calcul des points et des descripteurs 
+
     return keypoints, descriptors
 
 
 ###############################################################
 # Fonction de calcul des descripteurs pour une liste d'images
 def calcListDescripteurs(img_list, detector):
-    # calcul des descripteurs sur la première image avant la boucle
-    kp_vector, des_vector = calcDescripteurs(img_list[0],detector)
-    # parcours des images
+
+    # Calcul des descripteurs sur la première image avant la boucle
+    kp_vector, des_vector = calcDescripteurs(img_list[0], detector)
+
+    # Parcours des images
     for name in img_list[1:]:
-        kp_i, des_i = calcDescripteurs(name, detector)      # Calcul des points et des descripteurs SIFT
+        kp_i, des_i = calcDescripteurs(name, detector) # Calcul des points et des descripteurs SIFT
         kp_vector = np.append(kp_vector, kp_i, axis=0)
         des_vector = np.append(des_vector, des_i, axis=0)
 
-    print("shape vecteur description : ", des_vector.shape)
+    print("Shape Vector Description : ", des_vector.shape)
+
     return (kp_vector, des_vector)
 
 ###############################################################
 
 def computeAllDescriptors(data_path):
+
     #------------------------
     # Lecture des catégories
     #------------------------
     
-    categories = glob.glob(data_path + "*") # récupération des sous-répertoires qui constituent les catégories
-    categories = [i.split("/")[-1] for i in categories] # récupération le nom des catégories uniquement
-    print("categories : ", categories)
+    categories = glob.glob(data_path + "*") # Récupération des sous-répertoires qui constituent les catégories
+    categories = [i.split("/")[-1] for i in categories] # Récupére le nom des catégories uniquement
+
+    print("Categories : ", categories)
     print("\n-------------------")
-    
+
     #-----------------------------------------------
     # Calcul des descripteurs pour chaque catégorie
     #-----------------------------------------------
-    # Création d'un dictionnaire (au sens python) contenant chaque catégories et ses points d'intérêts et descripteurs.
+
+    # Création d'un dictionnaire (au sens python) contenant chaque catégories, ses points d'intérêts et ses descripteurs
     cats_dict = {c: dict.fromkeys(['kp', 'des']) for c in categories} 
 
     sift = cv2.SIFT_create()
-    print("Calcul des descripteurs pour chaque catégorie...")
+    print("Calcul des descripteurs pour chaque catégorie ... \n")
+
     for c in categories:
         print("Calcul des descripteurs pour la catégorie", c)
+    
+        # Récupère toutes les images
         image_names = glob.glob(data_path + c + "/*.jpg") + glob.glob(data_path + c + "/.png")
         kp_vector, des_vector = calcListDescripteurs(image_names, sift)
 
@@ -69,11 +81,10 @@ def computeAllDescriptors(data_path):
         cats_dict[c]['kp'] = kp_vector
         cats_dict[c]['des'] = des_vector
         
-        print("Catégorie", c, "/ Nombre de points:", len(cats_dict[c]['kp']))
+        print("Catégorie ", c, "/ Nombre de points :", len(cats_dict[c]['kp']))
         print("\n------------------------------------")
 
     return categories, cats_dict
-
 
 ###############################################################
 # Si le fichier est exécuté comme un script 
