@@ -11,7 +11,6 @@ import cv2
 from matplotlib import pyplot as plt
 import numpy as np
 import glob
-import joblib
 
 ###############################################################
 # Fonction de calcul des descripteurs d'une image
@@ -116,12 +115,3 @@ if __name__ == "__main__":
     showKeypoints(chardon_example, kp_chardon_example)
 
     categories, cats_dict = computeAllDescriptors(data_path)
-
-    #-----------------------------------------------
-    # Sauvegarde des descripteurs
-    #-----------------------------------------------
-
-    # save_path_dict = "./Vocabulary/sift_descriptors/sift_dico"
-    # print("Sauvegarde des descripteurs dans", save_path_dict)
-
-    # joblib.dump(cats_dict, save_path_dict)

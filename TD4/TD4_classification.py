@@ -11,16 +11,13 @@ import cv2
 from matplotlib import pyplot as plt
 import numpy as np
 from numpy import linalg
-import sys
 import glob
 import joblib
-import os.path
 from os import path
-from sklearn.cluster import KMeans
 from sklearn import svm
 
 from vocabulary import buildVocabulary
-from histograms import calcHistFromDataset, showHist
+from histograms import calcHistFromDataset
 from siftDescriptors import calcDescripteurs
 
 ###############################################################
