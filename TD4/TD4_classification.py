@@ -53,7 +53,7 @@ def ppmoy_predict(hist, moy, categories):
 ###############################################################
 def nn_predict(hist, hist_vect, targets):
 
-    # #TODO Compléter
+    #TODO Compléter
 
     minimum = np.max(hist_vect)
 
@@ -90,14 +90,14 @@ def main():
 
     data_path = "Dataset/" # Chemin vers le dataset
 
-    if path.exists("Vocabulary/km_vocabulary"):  # Si le vocabulaire existe déjà
+    if path.exists("Vocabulary/kmeans_vocabulary/kmeans_voc"):  # Si le vocabulaire existe déjà
         print("Chargement du vocabulaire")
-        bag = joblib.load("Vocabulary/km_vocabulary") # Chargement du vocabulaire
+        bag = joblib.load("Vocabulary/kmeans_vocabulary/kmeans_voc") # Chargement du vocabulaire
 
     else:  # Sinon, il faut le construire
         print("Construction du vocabulaire")
         bag = buildVocabulary(data_path, 500)
-        save_path = "Vocabulary/km_vocabulary"
+        save_path = "Vocabulary/kmeans_vocabulary/kmeans_voc"
         joblib.dump(bag, save_path)
 
     vocab_size = len(set(bag.labels_)) 
@@ -118,9 +118,8 @@ def main():
 
     #TODO Compléter
 
-    moy = []
-    for category in categories:
-        moy.append(np.mean(histVect), axis=0)
+    Classifieur = svm.SVC(kernel='linear')
+    Classifieur.fit(histVect, targets)
 
     #----------------------------------
     # Prédiction sur images test
@@ -131,10 +130,7 @@ def main():
 
     # Initialisation d'un détecteur
     #TODO Compléter
-    detecteur = ppmoy_predict()
-
-    for name in test_image_names:
-        kp, des = calcDescripteurs(name, detecteur)
+    detecteur = cv2.SIFT_create()
 
     # Parcours de tous les fichiers d'images du dossier de test
     for name in test_image_names: 
@@ -156,21 +152,21 @@ def main():
 
         # Parcours des points d'intérêt
         for descriptor in des:
-            distances = np.linalg.norm(bag - descriptor, axis=1)
+            distances = np.linalg.norm(bag.cluster_centers_ - descriptor, axis=1)
 
             # Récupérer le mot le plus proche du descripteur dans le vocabulaire
-            mot_proche = np.armin(distances)
+            mot_proche = np.argmin(distances)
             hist[mot_proche] += 1
 
-        # Normaliser l'histogramme
+        # Normalisation de l'histogramme
         hist = hist / np.sum(hist)
 
         #--------------------------------------------
-        # Prédire à partir du classifieur
+        # Prédire à partir du Classifieur
         #--------------------------------------------
 
         #TODO Compléter
-        prediction = nn_predict(hist, mo)
+        prediction = Classifieur.predict([hist])[0]
 
         showImg(name, "Prédiction : "+ prediction)
         print(name," : classe prédite :", prediction)

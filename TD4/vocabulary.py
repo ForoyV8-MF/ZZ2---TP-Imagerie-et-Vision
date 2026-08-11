@@ -7,13 +7,10 @@
 @author: C. Teulière
 """
 
-import cv2
 from matplotlib import pyplot as plt
 import numpy as np
-import sys
 import joblib
 from sklearn.cluster import KMeans
-import glob
 
 from siftDescriptors import computeAllDescriptors
 
@@ -43,7 +40,7 @@ def buildVocabulary(data_path, num_clusters=500):
 
     #TODO Compléter
 
-    kmeans = KMeans(num_clusters, n_init='auto', random_state=None)
+    kmeans = KMeans(num_clusters, n_init='auto',verbose=1, random_state=None)
     kmeans.fit(des_vector)
 
     return kmeans # Renvoi des données de Clustering (kmeans)
@@ -62,4 +59,5 @@ if __name__ == "__main__":
 
     save_path = "./Vocabulary/kmeans_vocabulary/kmeans_voc"
     print("Sauvegarde du vocabulaire dans", save_path)
+
     joblib.dump(kmeans, save_path)

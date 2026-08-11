@@ -10,10 +10,8 @@
 import cv2
 from matplotlib import pyplot as plt
 import numpy as np
-import sys
 import glob
 import joblib
-import os.path
 from os import path
 from sklearn.cluster import KMeans
 
@@ -21,21 +19,8 @@ from siftDescriptors import calcDescripteurs
 from vocabulary import buildVocabulary
 
 ###############################################################
-# Fonction d'affichage d'histogrammes
-def showHistList(hist_vector, k):
-
-    n = min(hist_vector.shape[0], k)
-    l = hist_vector.shape[1]
-
-    for idx in range(n):
-        plt.subplot(n, 1, idx+1)
-        plt.bar(np.arange(l), hist_vector[idx], color='g')
-
-    plt.show()
-
-###############################################################
 # Fonction d'affichage d'une image et de son histogramme
-def showHist(h, img_name, title = "image et son histogramme"):
+def showHist(h, img_name, title = "Image et son Histogramme"):
 
     plt.subplot(211)
     img = cv2.imread(img_name)
@@ -44,6 +29,21 @@ def showHist(h, img_name, title = "image et son histogramme"):
     plt.subplot(212)
     plt.bar(np.arange(len(h)), h, color='r')
     plt.title(title)
+
+    plt.show()
+
+###############################################################
+# Fonction d'affichage d'histogrammes
+def showHistList(hist_vector, k):
+
+    # n = min(hist_vector.shape[0], k.shape[0]) # Nombre d'histogrammes à afficher
+
+    n = 3 # Nombre d'histogrammes à afficher
+    l = hist_vector.shape[1]
+
+    for idx in range(n):
+        plt.subplot(n, 1, idx+1)
+        plt.bar(np.arange(l), hist_vector[idx], color='g')
 
     plt.show()
 
@@ -65,7 +65,7 @@ def calcHistFromDataset(data_path):
     categories = glob.glob(data_path + "*") # Récupération des sous-répertoires qui constituent les catégories
     categories = [i.split("/")[-1] for i in categories] # Récupére le nom des catégories uniquement
 
-    print("categories : ", categories)
+    print("Categories : ", categories)
 
     # Counting number of images
     num_images = 0
@@ -118,8 +118,10 @@ def calcHistFromDataset(data_path):
 if __name__ == "__main__":
 
     data_path = "Dataset/"
+
     hist_vector, targets = calcHistFromDataset(data_path)
-    save_file = "Vocabulary/histvect"
+    save_file = "Vocabulary/histograms/histograms_data"
+
     joblib.dump(hist_vector, save_file)
 
     showHistList(hist_vector, targets)
